@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>OBS Modern Broadcast Overlay</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: transparent;
+    overflow: hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    width: 1920px;
+    height: 1080px;
+    position: relative;
+  }
+
+  /* ================= POJOK KIRI ATAS: NAMA LOKASI ================= */
+  .location-badge {
+    position: absolute;
+    top: 40px;
+    left: 60px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+  }
+
+  .location-badge.hidden {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+
+  .location-accent {
+    width: 6px;
+    height: 100%;
+    background: #2563eb;
+  }
+
+  .location-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 18px 0 14px;
+    color: #f8fafc;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+
+  .location-pin {
+    width: 16px;
+    height: 16px;
+    fill: #3b82f6;
+    flex-shrink: 0;
+  }
+
+  /* ================= POJOK KANAN ATAS: LOGO ================= */
+/* ================= POJOK KANAN ATAS: LOGO ================= */
+  .logo-box {
+    position: absolute;
+    top: 36px;
+    right: 60px;
+    height: 96px;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+  }
+
+  /* Efek Overlay Kilauan Putih Terus Berjalan di ATAS Logo */
+  .logo-box::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -100%;
+    width: 60%;
+    height: 200%;
+    z-index: 2; /* Memastikan kilauan berada DI ATAS gambar logo (z-index: 1) */
+    background: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.45) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    transform: rotate(25deg);
+    pointer-events: none;
+    animation: logoShimmer 2.4s linear infinite; /* Terus berjalan konstan tanpa berhenti */
+  }
+
+  @keyframes logoShimmer {
+    0% {
+      left: -100%;
+    }
+    100% {
+      left: 160%;
+    }
+  }
+
+  .logo-box.no-bg {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
+    box-shadow: none;
+    padding: 4px 8px;
+  }
+
+  .logo-box.hidden {
+    transform: translateY(-140px);
+    opacity: 0;
+  }
+
+  .logo-img {
+    max-height: 74px;
+    max-width: 300px;
+    object-fit: contain;
+    display: block;
+    position: relative;
+    z-index: 1; /* Berada di bawah lapisan kilauan putih */
+  }
+
+  .logo-fallback {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 24px;
+    letter-spacing: 1px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .logo-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    background: #2563eb;
+  }
+
+  /* ================= BAWAH: RUNNING TEXT TICKER ================= */
+  .ticker-wrapper {
+    position: absolute;
+    bottom: 40px;
+    left: 60px;
+    right: 60px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+  }
+
+  .ticker-wrapper.hidden {
+    transform: translateY(120px);
+    opacity: 0;
+  }
+
+  .ticker-badge {
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 0 24px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    z-index: 2;
+    box-shadow: 4px 0 15px rgba(0, 0, 0, 0.35);
+  }
+
+  .ticker-track-container {
+    flex: 1;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 2%, black 98%, transparent 100%);
+  }
+
+  .ticker-content {
+    position: absolute;
+    white-space: nowrap;
+    color: #f8fafc;
+    font-size: 21px;
+    font-weight: 500;
+    will-change: transform;
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ticker-separator {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background-color: #3b82f6;
+    border-radius: 50%;
+    margin: 0 32px;
+  }
+
+  .ticker-clock {
+    height: 100%;
+    padding: 0 22px;
+    background: rgba(2, 6, 23, 0.75);
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    z-index: 2;
+    white-space: nowrap;
+    box-shadow: -4px 0 15px rgba(0, 0, 0, 0.3);
+  }
+
+  .ticker-clock.hidden { display: none; }
+
+  .clock-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+  }
+
+  .clock-date {
+    font-size: 11px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- POJOK KIRI ATAS: LOKASI -->
+  <div class="location-badge" id="locationBox">
+    <div class="location-accent" id="locationAccent"></div>
+    <div class="location-content">
+      <svg class="location-pin" id="locationPin" viewBox="0 0 24 24">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+      </svg>
+      <span id="locationText">BANDUNG, JAWA BARAT</span>
+    </div>
+  </div>
+
+  <!-- POJOK KANAN ATAS: LOGO -->
+  <div class="logo-box" id="logoBox">
+    <img class="logo-img" id="logoImg" src="" alt="Channel Logo" style="display:none;">
+    <div class="logo-fallback" id="logoFallback">
+      <span class="logo-dot" id="logoDot"></span>
+      <span id="logoFallbackText">LIVE CHANNEL</span>
+    </div>
+  </div>
+
+  <!-- BAWAH: RUNNING TEXT -->
+  <div class="ticker-wrapper" id="tickerBox">
+    <div class="ticker-badge" id="badgeText">LIVE UPDATE</div>
+    <div class="ticker-track-container" id="trackContainer">
+      <div class="ticker-content" id="tickerText">
+        <span class="ticker-item">Selamat datang di siaran langsung hari ini!<span class="ticker-separator"></span></span>
+      </div>
+    </div>
+    <div class="ticker-clock" id="clockBox">
+      <div class="clock-time" id="clockTime">00:00:00</div>
+      <div class="clock-date" id="clockDate">SEN, 01 JAN</div>
+    </div>
+  </div>
+
+<script>
+  const locationBox = document.getElementById('locationBox');
+  const locationAccent = document.getElementById('locationAccent');
+  const locationPin = document.getElementById('locationPin');
+  const locationText = document.getElementById('locationText');
+
+  const logoBox = document.getElementById('logoBox');
+  const logoImg = document.getElementById('logoImg');
+  const logoFallback = document.getElementById('logoFallback');
+  const logoDot = document.getElementById('logoDot');
+  const logoFallbackText = document.getElementById('logoFallbackText');
+
+  const tickerBox = document.getElementById('tickerBox');
+  const badgeText = document.getElementById('badgeText');
+  const trackContainer = document.getElementById('trackContainer');
+  const tickerText = document.getElementById('tickerText');
+  const clockBox = document.getElementById('clockBox');
+  const clockTime = document.getElementById('clockTime');
+  const clockDate = document.getElementById('clockDate');
+
+  let posX = 1500;
+  let speed = 110;
+  let lastTime = null;
+  let lastSignature = '';
+  let currentLogoSrc = '';
+
+  function escapeHTML(str) {
+    return str.replace(/[&<>'"]/g, tag => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    }[tag]));
+  }
+
+  function updateClock() {
+    const now = new Date();
+    clockTime.textContent =
+      String(now.getHours()).padStart(2, '0') + ':' +
+      String(now.getMinutes()).padStart(2, '0') + ':' +
+      String(now.getSeconds()).padStart(2, '0');
+
+    const days = ['MIN', 'SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB'];
+    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+    clockDate.textContent = `${days[now.getDay()]}, ${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function applyData(data) {
+    if (!data) return;
+
+    const sig = JSON.stringify(data);
+    if (sig === lastSignature) return;
+    lastSignature = sig;
+
+    const accent = data.accentColor || '#2563eb';
+
+    // 1. Lokasi Kiri Atas
+    const showLoc = data.showLocation !== false && (data.location || '').trim() !== '';
+    locationBox.classList.toggle('hidden', !showLoc);
+    locationText.textContent = data.location || 'LOKASI SIARAN';
+    locationAccent.style.background = accent;
+    locationPin.style.fill = accent;
+
+    // 2. Logo Kanan Atas
+    const showLogo = data.showLogo !== false;
+    logoBox.classList.toggle('hidden', !showLogo);
+    logoBox.classList.toggle('no-bg', data.logoTransparentBg === true);
+    logoDot.style.background = accent;
+    logoFallbackText.textContent = data.logoText || 'LIVE CHANNEL';
+
+    const logoFile = (data.logoFile || '').trim();
+    if (logoFile !== currentLogoSrc) {
+      currentLogoSrc = logoFile;
+      if (logoFile) {
+        logoImg.src = logoFile;
+        logoImg.onload = () => {
+          logoImg.style.display = 'block';
+          logoFallback.style.display = 'none';
+        };
+        logoImg.onerror = () => {
+          logoImg.style.display = 'none';
+          logoFallback.style.display = 'flex';
+        };
+      } else {
+        logoImg.style.display = 'none';
+        logoFallback.style.display = 'flex';
+      }
+    }
+
+    // 3. Ticker Bawah & Jam
+    tickerBox.classList.toggle('hidden', !data.visible);
+    clockBox.classList.toggle('hidden', data.showClock === false);
+
+    badgeText.textContent = data.badge || 'LIVE UPDATE';
+    badgeText.style.background = accent;
+    speed = parseInt(data.speed) || 110;
+
+    const rawText = data.items || 'Selamat datang di siaran langsung!';
+    const lines = rawText.split(/\r?\n|\|/).map(l => l.trim()).filter(l => l.length > 0);
+
+    tickerText.innerHTML = lines.map(line =>
+      `<span class="ticker-item">${escapeHTML(line)}<span class="ticker-separator" style="background:${accent}"></span></span>`
+    ).join('');
+  }
+
+  function pollDataScript() {
+    const oldScript = document.getElementById('data-loader');
+    if (oldScript) oldScript.remove();
+
+    const script = document.createElement('script');
+    script.id = 'data-loader';
+    script.src = 'ticker_data.js?t=' + Date.now();
+    script.onload = () => {
+      if (window.TICKER_DATA) applyData(window.TICKER_DATA);
+    };
+    document.body.appendChild(script);
+  }
+
+  function animate(timestamp) {
+    if (!lastTime) lastTime = timestamp;
+    const delta = (timestamp - lastTime) / 1000;
+    lastTime = timestamp;
+
+    posX -= speed * delta;
+    const textWidth = tickerText.offsetWidth;
+    const containerWidth = trackContainer.offsetWidth || 1500;
+
+    if (posX < -textWidth) {
+      posX = containerWidth;
+    }
+
+    tickerText.style.transform = `translate3d(${posX}px, 0, 0)`;
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('load', () => {
+    posX = trackContainer.offsetWidth || 1500;
+    pollDataScript();
+    setInterval(pollDataScript, 600);
+    requestAnimationFrame(animate);
+  });
+</script>
+</body>
+</html>
